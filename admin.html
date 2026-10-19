@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Vérifications</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px 20px;
+        }
+        .admin-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+        }
+        .admin-table th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        .admin-table tr:hover {
+            background: #f1f3fa;
+        }
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+        .refresh-btn:hover {
+            background: #667eea;
+        }
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 10px 2px;
+            }
+            .admin-table th, .admin-table td {
+                padding: 8px 4px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1 class="admin-title"><i class="fas fa-database"></i> Administration des Vérifications</h1>
+        <button class="refresh-btn" onclick="loadVerifications()"><i class="fas fa-sync-alt"></i> Rafraîchir</button>
+        <div id="table-container">
+            <table class="admin-table" id="verifications-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Valeur</th>
+                        <th>Résultat</th>
+                        <th>Date</th>
+                        <th>User Agent</th>
+                    </tr>
+                </thead>
+                <tbody id="verifications-tbody">
+                    <tr><td colspan="6" style="text-align:center; color:#aaa;">Chargement...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        function loadVerifications() {
+            const tbody = document.getElementById('verifications-tbody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#aaa;">Chargement...</td></tr>';
+            fetch('http://localhost:3001/api/verifications')
+                .then(res => res.json())
+                .then(data => {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#aaa;">Aucune vérification enregistrée.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = '';
+                    data.forEach(v => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${v.id}</td>
+                                <td>${v.type}</td>
+                                <td>${v.value}</td>
+                                <td>${v.result}</td>
+                                <td>${new Date(v.timestamp).toLocaleString('fr-FR')}</td>
+                                <td style="max-width:200px;word-break:break-all;">${v.user_agent || ''}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#e74c3c;">Erreur lors du chargement.</td></tr>';
+                });
+        }
+        // Chargement initial
+        loadVerifications();
+    </script>
+</body>
+</html>
