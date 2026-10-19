@@ -1,0 +1,13 @@
+const express = require('express');
+const app = express();
+console.log('Express version:', require('express/package.json').version);
+app.use(express.json());
+app.post('/api/verify', () => {});
+app.post('/api/admin/login', () => {});
+app.get('/api/admin/codes', () => {});
+app.delete('/api/admin/codes/:index', () => {});
+app.get('/api/admin/codes/csv', () => {});
+app.post('/api/admin/password', () => {});
+app.get('/admin', () => {});
+app.get('/:path*', () => {});
+console.log('Registered routes successfully');
